@@ -1,0 +1,24 @@
+name: Publish verified Vala ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: vala-package
+          persist-credentials: false
+      - name: Reassemble and verify archive
+        run: |
+          cat vala.part-?? > Vala-Windows-x64.zip
+          echo '950c1b1f431c426c97eaaf340d5a05eb90d1a00f7a0dec1c937c709fb2410677  Vala-Windows-x64.zip' | sha256sum --check
+          unzip -tq Vala-Windows-x64.zip
+      - name: Publish verified asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: jjmars23/bh
+        run: |
+          gh release create vala-portable-1 Vala-Windows-x64.zip --title "Vala portable setup for Windows x64" --notes-file README.md --target main
